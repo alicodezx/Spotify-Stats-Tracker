@@ -1,0 +1,10 @@
+node_modules/
+dist/
+artifacts/
+my_spotify_data/
+.claude/
+.kilo/
+.env
+.env.*
+*.local
+.DS_Store
