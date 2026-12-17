@@ -11,6 +11,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
   timeZoneName: 'short',
 })
+const localDateTimeFormatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 export function formatDuration(ms: number, compact = false): string {
   if (!Number.isFinite(ms) || ms <= 0) return '0 min'
@@ -43,7 +44,25 @@ export function formatDate(date?: Date): string {
 }
 
 export function formatDateTime(date?: Date): string {
-  return date && !Number.isNaN(date.getTime()) ? dateTimeFormatter.format(date) : 'Unavailable'
+  if (!date || Number.isNaN(date.getTime())) return 'Unavailable'
+  const parts = dateTimeFormatter.formatToParts(date)
+  const zoneIndex = parts.findIndex((part) => part.type === 'timeZoneName')
+  if (zoneIndex > 0 && parts[zoneIndex - 1].type === 'literal') {
+    parts[zoneIndex - 1] = { ...parts[zoneIndex - 1], value: parts[zoneIndex - 1].value.replace(/\s+$/, '\u00a0') }
+  }
+  return parts.map((part) => part.value).join('')
+}
+
+export function formatLocalDateTime(date: Date | string): string {
+  const value = typeof date === 'string' ? new Date(date) : date
+  return Number.isNaN(value.getTime()) ? 'Unavailable' : localDateTimeFormatter.format(value)
+}
+
+export function formatFileSize(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '—'
+  const units = ['B', 'KB', 'MB', 'GB']
+  const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
+  return `${durationFormatter.format(bytes / 1024 ** exponent)} ${units[exponent]}`
 }
 
 export function formatClockHour(hour: number): string {

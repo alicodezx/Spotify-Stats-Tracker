@@ -1,0 +1,15 @@
+# Personal data and local-only files: never upload
+my_spotify_data
+artifacts
+dist
+node_modules
+**/node_modules
+.claude
+.kilo
+.env
+.env.*
+*.local
+DATA_INVENTORY.md
+DESIGN-spotify.md
+DESIGN_SPEC.md
+deep-research-report.md

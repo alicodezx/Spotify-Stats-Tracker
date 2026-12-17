@@ -51,7 +51,7 @@ export function HistoryPage({ data, initialSearch = '' }: { data: SpotifyData; i
       <PageHeader
         eyebrow="Every time you listened"
         title="Listening history"
-        description="See what you played and when. Repeat plays are included, and listening time counts even when you skipped before the song or episode ended. Album names appear when they’re available elsewhere in your Spotify files."
+        description="Every play and when it happened. Skips count too."
         aside={<div className="mini-summary"><strong>{formatNumber(filtered.length)}</strong><span>listening records</span><small>{formatDuration(filteredAnalytics.totalMs)} listening time</small></div>}
       />
 
@@ -66,9 +66,9 @@ export function HistoryPage({ data, initialSearch = '' }: { data: SpotifyData; i
       </section>
 
       <section className="history-kpis">
-        <StatDefinition label="First listen" value={filteredAnalytics.firstEvent ? formatDateTime(filteredAnalytics.firstEvent.endTime) : '—'} />
-        <StatDefinition label="Latest listen" value={filteredAnalytics.lastEvent ? formatDateTime(filteredAnalytics.lastEvent.endTime) : '—'} />
-        <StatDefinition label="Different artists" value={formatNumber(filteredAnalytics.artists.length)} />
+        <StatDefinition label="First listen" value={filteredAnalytics.firstEvent ? formatDateTime(filteredAnalytics.firstEvent.endTime) : '—'} className="history-kpi-date-time" valueClassName="date-time-value" />
+        <StatDefinition label="Latest listen" value={filteredAnalytics.lastEvent ? formatDateTime(filteredAnalytics.lastEvent.endTime) : '—'} className="history-kpi-date-time" valueClassName="date-time-value" />
+        <StatDefinition label="Artists" value={formatNumber(filteredAnalytics.artists.length)} />
         <StatDefinition label="Days you listened" value={formatNumber(filteredAnalytics.activeDays)} />
       </section>
 
@@ -77,14 +77,14 @@ export function HistoryPage({ data, initialSearch = '' }: { data: SpotifyData; i
           <ListeningTimeline data={filteredAnalytics.monthly} />
           <CalendarHeatmap data={filteredAnalytics.daily} />
           <section className="data-table-section">
-            <header><div><span className="eyebrow">Your plays, in order</span><h2>What you listened to</h2></div><p>Open a row to see more details from Spotify.</p></header>
+            <header><div><span className="eyebrow">Your plays, in order</span><h2>What you listened to</h2></div><p>Open a row for details</p></header>
             <div className="table-scroll">
               <table className="data-table interactive-table">
                 <thead><tr><th>Date & time</th><th>Song or episode</th><th>Artist or show</th><th>Album</th><th className="numeric">Time played</th><th><span className="sr-only">Details</span></th></tr></thead>
                 <tbody>
                   {shown.map((event) => (
                     <tr key={event.id}>
-                      <td className="mono">{formatDateTime(event.endTime)}</td>
+                      <td className="mono date-time-value">{formatDateTime(event.endTime)}</td>
                       <td><strong>{event.trackName}</strong></td>
                       <td>{event.artistName}</td>
                       <td>{event.albumName ?? <span className="muted">Not provided</span>}</td>
@@ -98,19 +98,19 @@ export function HistoryPage({ data, initialSearch = '' }: { data: SpotifyData; i
             <Pagination page={safePage} totalPages={totalPages} onChange={setPage} total={filtered.length} start={start} end={Math.min(start + PAGE_SIZE, filtered.length)} />
           </section>
         </>
-      ) : <EmptyState title="No listening found">Try changing your search or date filters.</EmptyState>}
+      ) : <EmptyState title="No listening found">Try another search or date range</EmptyState>}
 
       {selected ? (
         <div className="record-panel-backdrop" onMouseDown={(event) => { if (event.currentTarget === event.target) setSelected(null) }}>
           <aside className="record-panel" role="dialog" aria-modal="true" aria-label="Listening details">
             <header><div><span className="eyebrow">From your Spotify history</span><h2>{selected.trackName}</h2><p>{selected.artistName}</p></div><button type="button" onClick={() => setSelected(null)} aria-label="Close details">Close</button></header>
             <dl className="record-facts">
-              <div><dt>Date & time</dt><dd>{formatDateTime(selected.endTime)}</dd></div>
+              <div><dt>Date & time</dt><dd className="date-time-value">{formatDateTime(selected.endTime)}</dd></div>
               <div><dt>Time played</dt><dd>{formatDuration(selected.msPlayed)}</dd></div>
               <div><dt>Album</dt><dd>{selected.albumName ? `${selected.albumName}${selected.albumSource && selected.albumSource !== 'history' ? ' (matched from your saved music)' : ''}` : 'Not available'}</dd></div>
             </dl>
             <h3>Details from Spotify</h3>
-            <p>These are the original details Spotify included for this listen.</p>
+            <p>Raw details from Spotify</p>
             <pre className="json-view"><code>{JSON.stringify(selected.raw, null, 2)}</code></pre>
           </aside>
         </div>

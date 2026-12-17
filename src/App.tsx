@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { AppShell, type PageId } from './components/Layout'
-import { WelcomeScreen } from './components/WelcomeScreen'
-import { useSpotifyDataMaybe } from './data/DataContext'
+import { RestoreSplash, WelcomeScreen } from './components/WelcomeScreen'
+import { useSpotifyDataActions, useSpotifyDataMaybe } from './data/DataContext'
 
 const OverviewPage = lazy(() => import('./pages/OverviewPage').then((module) => ({ default: module.OverviewPage })))
 const HistoryPage = lazy(() => import('./pages/HistoryPage').then((module) => ({ default: module.HistoryPage })))
@@ -26,6 +26,7 @@ function pageFromHash(): PageId {
 
 export default function App() {
   const data = useSpotifyDataMaybe()
+  const { restoring } = useSpotifyDataActions()
   const [page, setPage] = useState<PageId>(pageFromHash)
   const [initialSearch, setInitialSearch] = useState('')
 
@@ -52,6 +53,7 @@ export default function App() {
     window.setTimeout(() => document.getElementById('main-content')?.focus(), 0)
   }
 
+  if (!data && restoring) return <RestoreSplash />
   if (!data) return <WelcomeScreen />
 
   let content: React.ReactNode

@@ -1,11 +1,16 @@
-import { ArrowDownRight, CalendarDays, Clock3, Headphones, Music2, Radio, UsersRound } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, ImageDown } from 'lucide-react'
 import { CalendarHeatmap, HourChart, ListeningTimeline, YearComparison } from '../components/Charts'
+import { AnimatedValue } from '../components/CountUp'
 import { DataCount, PageHeader, RankingBar, StatDefinition, type PageId } from '../components/Layout'
+import { RecapCardModal } from '../components/RecapCardModal'
+import { RecentUploads } from '../components/RecentUploads'
 import { Reveal } from '../components/Reveal'
 import { formatDate, formatDuration, formatNumber } from '../data/format'
 import type { SpotifyData } from '../types'
 
 export function OverviewPage({ data, onNavigate }: { data: SpotifyData; onNavigate: (page: PageId) => void }) {
+  const [recapOpen, setRecapOpen] = useState(false)
   const { analytics } = data
   const topArtist = analytics.artists[0]
   const topTrack = analytics.tracks[0]
@@ -18,9 +23,9 @@ export function OverviewPage({ data, onNavigate }: { data: SpotifyData; onNaviga
     <div className="page page--overview">
       <PageHeader
         eyebrow="Your listening"
-        title="Your music, over time."
-        description={`Your history here runs from ${formatDate(analytics.firstEvent?.endTime)} to ${formatDate(analytics.lastEvent?.endTime)}. These numbers come from the Spotify files you opened.`}
-        aside={<div className="coverage-stamp"><span>Years covered</span><strong>{analytics.firstEvent?.endTime.getUTCFullYear() ?? '—'}<i>—</i>{analytics.lastEvent?.endTime.getUTCFullYear() ?? '—'}</strong><small>In your Spotify history</small></div>}
+        title="Your music, over time"
+        description={`${formatDate(analytics.firstEvent?.endTime)} to ${formatDate(analytics.lastEvent?.endTime)}`}
+        aside={<div className="coverage-stamp"><span>Years covered</span><strong>{analytics.firstEvent?.endTime.getUTCFullYear() ?? '—'}<i />{analytics.lastEvent?.endTime.getUTCFullYear() ?? '—'}</strong><small>In your Spotify history</small></div>}
       />
 
       {data.warnings.length ? <div className="notice-strip" role="status">{data.warnings[0]}</div> : null}
@@ -28,32 +33,38 @@ export function OverviewPage({ data, onNavigate }: { data: SpotifyData; onNaviga
       <section className="hero-ledger" aria-labelledby="total-listening-title">
         <div className="hero-ledger__primary">
           <span className="eyebrow" id="total-listening-title">Time spent listening</span>
-          <strong>{formatDuration(analytics.totalMs)}</strong>
-          <p>From {formatNumber(analytics.totalPlays)} listening records. This includes time from songs and episodes you skipped before they ended.</p>
+          <strong><AnimatedValue value={analytics.totalMs} format={formatDuration} duration={850} /></strong>
+          <div className="hero-ledger__footer">
+            <p>From {formatNumber(analytics.totalPlays)} plays, skips included</p>
+            <button className="recap-trigger" type="button" onClick={() => setRecapOpen(true)}>
+              <ImageDown size={16} strokeWidth={1.5} aria-hidden="true" />
+              <span>Create recap card</span>
+            </button>
+          </div>
         </div>
         <div className="hero-ledger__facts">
-          <StatDefinition label="Daily average" value={formatDuration(averagePerCalendarDay)} note="Includes days you didn’t listen" />
+          <StatDefinition label="Daily average" value={<AnimatedValue value={averagePerCalendarDay} format={formatDuration} />} note="Across every day" />
           <StatDefinition label="Most listening in a year" value={bestYear ? String(bestYear.year) : 'Unavailable'} note={bestYear ? formatDuration(bestYear.ms) : undefined} />
-          <StatDefinition label="Most listening in one day" value={formatDuration(analytics.longestDay?.ms ?? 0)} note={formatDate(analytics.longestDay?.date)} />
+          <StatDefinition label="Most listening in one day" value={<AnimatedValue value={analytics.longestDay?.ms ?? 0} format={formatDuration} />} note={formatDate(analytics.longestDay?.date)} />
         </div>
       </section>
 
       <section className="overview-counts" aria-label="Your listening totals">
-        <DataCount icon={Headphones} label="Times you played something" value={formatNumber(analytics.totalPlays)} />
-        <DataCount icon={Music2} label="Different tracks" value={formatNumber(analytics.tracks.length)} />
-        <DataCount icon={UsersRound} label="Different artists" value={formatNumber(analytics.artists.length)} />
-        <DataCount icon={Radio} label="Different albums" value={formatNumber(analytics.albums.length)} />
+        <DataCount label="Plays" value={<AnimatedValue value={analytics.totalPlays} format={(n) => formatNumber(Math.round(n))} />} />
+        <DataCount label="Tracks" value={<AnimatedValue value={analytics.tracks.length} format={(n) => formatNumber(Math.round(n))} />} />
+        <DataCount label="Artists" value={<AnimatedValue value={analytics.artists.length} format={(n) => formatNumber(Math.round(n))} />} />
+        <DataCount label="Albums" value={<AnimatedValue value={analytics.albums.length} format={(n) => formatNumber(Math.round(n))} />} />
       </section>
+
+      <Reveal><RecentUploads /></Reveal>
 
       <Reveal><ListeningTimeline data={analytics.monthly} /></Reveal>
 
       <Reveal><section className="editorial-split">
         <div className="editorial-split__intro">
-          <span className="section-number">01</span>
-          <span className="eyebrow">Your most played</span>
-          <h2>Your most-played and most-listened-to picks.</h2>
-          <p>These lists are ranked by listening time. Visit Tracks or Artists to rank by plays, choose a year, or search.</p>
-          <button className="arrow-link" type="button" onClick={() => onNavigate('artists')}>See all artists <ArrowDownRight size={17} /></button>
+          <h2><span className="section-number">01</span>What you came back to most</h2>
+          <p>Ranked by listening time</p>
+          <button className="arrow-link" type="button" onClick={() => onNavigate('artists')}>All artists <ArrowRight size={16} strokeWidth={1.5} /></button>
         </div>
         <div className="dual-ranking">
           <div>
@@ -74,9 +85,7 @@ export function OverviewPage({ data, onNavigate }: { data: SpotifyData; onNaviga
 
       <Reveal><section className="insight-section">
         <header className="section-heading">
-          <div><span className="section-number">02</span><span className="eyebrow">What we noticed</span></div>
-          <h2>Highlights from your listening.</h2>
-          <p>These highlights come from your Spotify history. No outside music details were added.</p>
+          <h2><span className="section-number">02</span>Patterns in your history</h2>
         </header>
         <div className="insight-grid">
           {analytics.insights.map((insight, index) => (
@@ -84,7 +93,7 @@ export function OverviewPage({ data, onNavigate }: { data: SpotifyData; onNaviga
               <span>{String(index + 1).padStart(2, '0')} · {insight.eyebrow}</span>
               <h3>{insight.title}</h3>
               <p>{insight.body}</p>
-              <small>{insight.evidence}</small>
+              {insight.evidence ? <small>{insight.evidence}</small> : null}
             </article>
           ))}
         </div>
@@ -93,11 +102,13 @@ export function OverviewPage({ data, onNavigate }: { data: SpotifyData; onNaviga
       <Reveal><CalendarHeatmap data={analytics.daily} /></Reveal>
 
       <Reveal><section className="closing-ledger">
-        <div><CalendarDays size={20} /><span>Days you listened</span><strong>{formatNumber(analytics.activeDays)}</strong></div>
-        <div><Clock3 size={20} /><span>Longest daily streak</span><strong>{formatNumber(analytics.longestStreak)} days</strong></div>
-        <div><Music2 size={20} /><span>Saved items</span><strong>{formatNumber(data.library.length)}</strong></div>
-        <div><Radio size={20} /><span>Playlists</span><strong>{formatNumber(data.playlists.length)}</strong></div>
+        <div><span>Days you listened</span><strong><AnimatedValue value={analytics.activeDays} format={(n) => formatNumber(Math.round(n))} /></strong></div>
+        <div><span>Longest daily streak</span><strong><AnimatedValue value={analytics.longestStreak} format={(n) => `${formatNumber(Math.round(n))} days`} /></strong></div>
+        <div><span>Saved items</span><strong><AnimatedValue value={data.library.length} format={(n) => formatNumber(Math.round(n))} /></strong></div>
+        <div><span>Playlists</span><strong><AnimatedValue value={data.playlists.length} format={(n) => formatNumber(Math.round(n))} /></strong></div>
       </section></Reveal>
+
+      <RecapCardModal data={data} open={recapOpen} onClose={() => setRecapOpen(false)} />
     </div>
   )
 }

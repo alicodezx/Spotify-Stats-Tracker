@@ -17,13 +17,13 @@ import {
   PanelLeftClose,
   Search,
   Settings2,
-  Sparkles,
+  Shuffle,
   Upload,
   UserRound,
   X,
 } from 'lucide-react'
 import type { SpotifyData } from '../types'
-import { FluidLogo } from './FluidLogo'
+import { BrandMark } from './BrandMark'
 import { formatDuration, formatNumber } from '../data/format'
 import { useSpotifyDataActions } from '../data/DataContext'
 
@@ -62,7 +62,7 @@ const navigation: Array<{ label: string; items: NavItem[] }> = [
   {
     label: 'Interpretation',
     items: [
-      { id: 'taste', label: 'Taste over time', icon: Sparkles },
+      { id: 'taste', label: 'Taste over time', icon: Shuffle },
       { id: 'patterns', label: 'Listening patterns', icon: Clock3 },
     ],
   },
@@ -132,7 +132,7 @@ function GlobalSearch({ data, onNavigate }: { data: SpotifyData; onNavigate: (pa
   return (
     <>
       <button ref={triggerRef} className="global-search-trigger" type="button" onClick={() => setOpen(true)}>
-        <Search size={16} aria-hidden="true" /><span>Search your music</span><kbd>Ctrl K</kbd>
+        <Search size={16} strokeWidth={1.5} aria-hidden="true" /><span>Search</span><kbd>Ctrl</kbd><kbd>K</kbd>
       </button>
       {open ? (
         <div className="search-backdrop" role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) setOpen(false) }}>
@@ -143,8 +143,8 @@ function GlobalSearch({ data, onNavigate }: { data: SpotifyData; onNavigate: (pa
               <button type="button" onClick={() => { setOpen(false); triggerRef.current?.focus() }} aria-label="Close search"><X size={18} /></button>
             </div>
             <div className="search-results">
-              {normalized.length < 2 ? <p className="search-hint">Type at least two letters. Results come only from the files you loaded.</p> : null}
-              {normalized.length >= 2 && !results.length ? <p className="search-hint">No songs, artists, albums, or playlists match “{query}”.</p> : null}
+              {normalized.length < 2 ? <p className="search-hint">Type two or more letters</p> : null}
+              {normalized.length >= 2 && !results.length ? <p className="search-hint">No matches for “{query}”</p> : null}
               {results.map((result, index) => (
                 <button key={`${result.page}-${result.title}-${index}`} type="button" onClick={() => { setOpen(false); onNavigate(result.page, query) }}>
                   <span className="search-result__type">{result.type}</span>
@@ -188,7 +188,7 @@ export function AppShell({ data, page, onNavigate, children }: AppShellProps) {
   const navigationContent = (isCompact: boolean) => (
     <>
       <div className="brand-lockup">
-        <div className="brand-mark brand-mark--fluid"><FluidLogo size={38} /></div>
+        <BrandMark size={28} />
         {!isCompact ? <div><strong>Listening Record</strong><span>Personal archive</span></div> : null}
       </div>
       <nav aria-label="Primary navigation">
@@ -198,8 +198,8 @@ export function AppShell({ data, page, onNavigate, children }: AppShellProps) {
             {group.items.map((item) => {
               const Icon = item.icon
               return (
-                <button key={item.id} type="button" className={page === item.id ? 'is-active' : ''} onClick={() => { onNavigate(item.id); setMobileOpen(false) }} title={isCompact ? item.label : undefined} aria-current={page === item.id ? 'page' : undefined}>
-                  <Icon size={17} aria-hidden="true" /><span>{item.label}</span>
+                <button key={item.id} type="button" className={page === item.id ? 'is-active' : ''} onClick={() => { onNavigate(item.id); setMobileOpen(false) }} title={isCompact ? item.label : undefined} aria-label={isCompact ? item.label : undefined} aria-current={page === item.id ? 'page' : undefined}>
+                  <Icon size={16} strokeWidth={1.5} aria-hidden="true" /><span>{item.label}</span>
                 </button>
               )
             })}
@@ -209,7 +209,7 @@ export function AppShell({ data, page, onNavigate, children }: AppShellProps) {
       {!isCompact ? (
         <div className="archive-footnote">
           <span>History in this export</span>
-          <strong>{analytics.firstEvent?.endTime.getUTCFullYear() ?? '—'}—{analytics.lastEvent?.endTime.getUTCFullYear() ?? '—'}</strong>
+          <strong>{analytics.firstEvent?.endTime.getUTCFullYear() ?? '—'}–{analytics.lastEvent?.endTime.getUTCFullYear() ?? '—'}</strong>
           <small>{formatDuration(analytics.totalMs)} listening time</small>
         </div>
       ) : null}
@@ -220,7 +220,7 @@ export function AppShell({ data, page, onNavigate, children }: AppShellProps) {
     <div className={`app-shell ${compact ? 'app-shell--compact' : ''}`}>
       <aside className="sidebar">
         {navigationContent(compact)}
-        <button className="sidebar-compact" type="button" onClick={() => setCompact((value) => !value)} aria-label={compact ? 'Expand navigation' : 'Collapse navigation'}><PanelLeftClose size={17} /></button>
+       <button className="sidebar-compact" type="button" onClick={() => setCompact((value) => !value)} aria-label={compact ? 'Expand navigation' : 'Collapse navigation'} aria-pressed={compact}><PanelLeftClose size={16} strokeWidth={1.5} /></button>
       </aside>
       {mobileOpen ? <div className="mobile-drawer-backdrop" onClick={() => setMobileOpen(false)} /> : null}
       <aside id="mobile-navigation" className={`mobile-drawer ${mobileOpen ? 'is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Application navigation" aria-hidden={!mobileOpen} inert={!mobileOpen}>
@@ -238,7 +238,7 @@ export function AppShell({ data, page, onNavigate, children }: AppShellProps) {
               if (file) void importArchive(file)
               event.currentTarget.value = ''
             }} />
-            <Upload size={15} aria-hidden="true" /><span>{importing ? 'Reading your files…' : 'Import Spotify files'}</span>
+            <Upload size={16} strokeWidth={1.5} aria-hidden="true" /><span>{importing ? 'Reading your files…' : 'Import export'}</span>
           </label>
           <div className="privacy-badge"><span />Files stay on this device</div>
         </header>
@@ -248,7 +248,7 @@ export function AppShell({ data, page, onNavigate, children }: AppShellProps) {
       <nav className="mobile-bottom-nav" aria-label="Mobile primary navigation">
         {mobileItems.map((item) => {
           const Icon = item.icon
-          return <button key={item.id} type="button" className={page === item.id ? 'is-active' : ''} onClick={() => onNavigate(item.id)} aria-current={page === item.id ? 'page' : undefined}><Icon size={20} /><span>{item.label.replace('Listening ', '')}</span></button>
+          return <button key={item.id} type="button" className={page === item.id ? 'is-active' : ''} onClick={() => onNavigate(item.id)} aria-label={item.label} aria-current={page === item.id ? 'page' : undefined}><Icon size={20} /><span>{item.id === 'history' ? 'History' : item.id === 'patterns' ? 'Patterns' : item.label}</span></button>
         })}
         <button type="button" className={!mobilePrimary.includes(page) ? 'is-active' : ''} onClick={() => setMobileOpen(true)}><Ellipsis size={20} /><span>More</span></button>
       </nav>
@@ -270,8 +270,9 @@ export function PageHeader({ eyebrow, title, description, aside }: { eyebrow: st
 }
 
 export function RankingBar({ rank, title, subtitle, value, max, accent = false }: { rank: number; title: string; subtitle?: string; value: number; max: number; accent?: boolean }) {
+  const rankTone = rank <= 3 ? ` ranking-row--top${rank}` : ''
   return (
-    <div className="ranking-row">
+    <div className={`ranking-row${accent ? ' ranking-row--featured' : ''}${rankTone}`}>
       <span className="ranking-row__rank">{String(rank).padStart(2, '0')}</span>
       <div className="ranking-row__body">
         <div><strong>{title}</strong>{subtitle ? <span>{subtitle}</span> : null}</div>
@@ -283,13 +284,13 @@ export function RankingBar({ rank, title, subtitle, value, max, accent = false }
 }
 
 export function EmptyState({ title, children }: { title: string; children: ReactNode }) {
-  return <div className="empty-state"><Archive size={30} strokeWidth={1.4} /><h2>{title}</h2><p>{children}</p></div>
+  return <div className="empty-state"><Archive size={24} strokeWidth={1.5} /><h2>{title}</h2><p>{children}</p></div>
 }
 
-export function StatDefinition({ label, value, note }: { label: string; value: string; note?: string }) {
-  return <div className="stat-definition"><span>{label}</span><strong>{value}</strong>{note ? <small>{note}</small> : null}</div>
+export function StatDefinition({ label, value, note, className = '', valueClassName }: { label: string; value: ReactNode; note?: string; className?: string; valueClassName?: string }) {
+  return <div className={`stat-definition ${className}`}><span>{label}</span><strong className={valueClassName}>{value}</strong>{note ? <small>{note}</small> : null}</div>
 }
 
-export function DataCount({ icon: Icon, label, value }: { icon: typeof BarChart3; label: string; value: string }) {
-  return <div className="data-count"><Icon size={17} /><span>{label}</span><strong>{value}</strong></div>
+export function DataCount({ label, value }: { icon?: typeof BarChart3; label: string; value: ReactNode }) {
+  return <div className="data-count"><span>{label}</span><strong>{value}</strong></div>
 }

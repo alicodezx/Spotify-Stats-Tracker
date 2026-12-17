@@ -99,9 +99,9 @@ function makeInsights(
     insights.push({
       id: 'top-artist-share',
       eyebrow: 'Favorite artist',
-      title: `${topArtist.name} accounts for ${formatPercent(topArtist.totalMs / totalMs)} of your recorded listening time.`,
-      body: `You listened to ${formatNumber(topArtist.plays)} songs by this artist, across ${formatNumber(topArtist.uniqueTracks)} different tracks.`,
-      evidence: `Based on ${formatDuration(topArtist.totalMs)} of recorded listening time.`,
+      title: `${topArtist.name} — ${formatPercent(topArtist.totalMs / totalMs)} of your time`,
+      body: `${formatNumber(topArtist.plays)} plays across ${formatNumber(topArtist.uniqueTracks)} tracks (${formatDuration(topArtist.totalMs)}).`,
+      evidence: '',
       tone: 'accent',
     })
   }
@@ -110,9 +110,9 @@ function makeInsights(
     insights.push({
       id: 'return-track',
       eyebrow: 'Most played song',
-      title: `You listened to ${topTrack.name} ${formatNumber(topTrack.plays)} times.`,
-      body: `Your first recorded listen was ${formatDate(topTrack.firstPlayed)} and your latest was ${formatDate(topTrack.lastPlayed)}.`,
-      evidence: `Ranked by listening records; ${formatDuration(topTrack.totalMs)} of recorded listening time.`,
+      title: `${topTrack.name} · ${formatNumber(topTrack.plays)} plays`,
+      body: `${formatDuration(topTrack.totalMs)} total · ${formatDate(topTrack.firstPlayed)} – ${formatDate(topTrack.lastPlayed)}.`,
+      evidence: '',
       tone: 'quiet',
     })
   }
@@ -121,9 +121,9 @@ function makeInsights(
     insights.push({
       id: 'peak-hour',
       eyebrow: 'Favorite time of day',
-      title: `${formatClockHour(peakHour.hour)} is when you listened most.`,
-      body: `Records ending between ${formatClockHour(peakHour.hour)} and ${formatClockHour((peakHour.hour + 1) % 24)} add up to ${formatDuration(peakHour.ms)}.`,
-      evidence: 'Times follow the dates in your export; older files commonly use UTC.',
+      title: `Peak hour: ${formatClockHour(peakHour.hour)}`,
+      body: `${formatDuration(peakHour.ms)} listened between ${formatClockHour(peakHour.hour)} and ${formatClockHour((peakHour.hour + 1) % 24)} (UTC).`,
+      evidence: '',
       tone: 'dark',
     })
   }
@@ -131,10 +131,10 @@ function makeInsights(
   if (longestDay) {
     insights.push({
       id: 'longest-day',
-      eyebrow: 'Your biggest listening day',
-      title: `${formatDate(longestDay.date)} had the most listening time.`,
-      body: `${formatDuration(longestDay.ms)} across ${formatNumber(longestDay.plays)} listening records.`,
-      evidence: 'Days follow the dates in your export; the app does not guess your local timezone.',
+      eyebrow: 'Biggest listening day',
+      title: `${formatDate(longestDay.date)} — ${formatDuration(longestDay.ms)}`,
+      body: `${formatNumber(longestDay.plays)} plays recorded on your busiest day.`,
+      evidence: '',
       tone: 'quiet',
     })
   }
@@ -143,9 +143,9 @@ function makeInsights(
     insights.push({
       id: 'streak',
       eyebrow: 'Listening streak',
-      title: `You listened on ${formatNumber(longestStreak)} days in a row.`,
-      body: 'A day counts when your export includes at least one listening record for it.',
-      evidence: 'The streak ends on a day with no listening records in the export.',
+      title: `${formatNumber(longestStreak)}-day streak`,
+      body: 'Days in a row with at least one play',
+      evidence: '',
       tone: 'accent',
     })
   }
@@ -155,10 +155,12 @@ function makeInsights(
     const mostDiverse = [...yearly].sort((a, b) => b.uniqueArtists - a.uniqueArtists)[0]
     insights.push({
       id: 'year-contrast',
-      eyebrow: 'From year to year',
-      title: `You listened most in ${strongest.year} and heard the most different artists in ${mostDiverse.year}.`,
-      body: `${formatDuration(strongest.ms)} of listening time in ${strongest.year}; ${formatNumber(mostDiverse.uniqueArtists)} artists in ${mostDiverse.year}.`,
-      evidence: 'A year with only part of its history may not be directly comparable to other years.',
+      eyebrow: 'Year to year',
+      title: strongest.year === mostDiverse.year
+        ? `${strongest.year} was your biggest year`
+        : `${strongest.year} led in time; ${mostDiverse.year} in variety`,
+      body: `${formatDuration(strongest.ms)} in ${strongest.year} · ${formatNumber(mostDiverse.uniqueArtists)} artists in ${mostDiverse.year}.`,
+      evidence: '',
       tone: 'dark',
     })
   }
