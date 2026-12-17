@@ -114,7 +114,7 @@ export function WelcomeScreen() {
         <div className="welcome__column">
           <header className="welcome__intro">
             <h1>Every song you streamed, in one archive</h1>
-            <p>Drop in your Spotify data export. See your plays, artists and habits. Nothing leaves this device.</p>
+            <p>Drop in your Spotify data export. See your plays, artists and habits. Your files never leave this device.</p>
           </header>
 
           <label
@@ -153,7 +153,7 @@ export function WelcomeScreen() {
             <li><b>Import it here</b>Drop the ZIP above. It's saved for next time.</li>
           </ol>
 
-          <p className="upload-privacy"><ShieldCheck size={16} strokeWidth={1.5} aria-hidden="true" /> Stays on this device. Remove saved copies anytime.</p>
+          <p className="upload-privacy"><ShieldCheck size={16} strokeWidth={1.5} aria-hidden="true" /> Your files stay on this device. We only count anonymous page visits.</p>
         </div>
 
         <ArchivePreview />
