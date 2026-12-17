@@ -56,7 +56,7 @@ function useTilt(maxDeg = 8) {
 }
 
 function ArchivePreview() {
-  const tilt = useTilt()
+  const { ref: tiltRef, onPointerMove, onPointerLeave } = useTilt()
   const w = 480
   const h = 120
   const max = Math.max(...exampleMonths)
@@ -67,8 +67,8 @@ function ArchivePreview() {
   const [peakX, peakY] = points[peakIndex]
 
   return (
-    <div className="archive-stage" onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave}>
-    <aside className="archive-preview" ref={tilt.ref} aria-label="Example of what an imported archive shows">
+    <div className="archive-stage" onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
+    <aside className="archive-preview" ref={tiltRef} aria-label="Example of what an imported archive shows">
       <span className="archive-preview__sheen" aria-hidden="true" />
       <div className="archive-preview__head"><span>Example archive</span><span>2023–2024</span></div>
       <div className="archive-preview__layer archive-preview__layer--high">
