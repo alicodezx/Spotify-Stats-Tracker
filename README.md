@@ -6,6 +6,8 @@ A private, local-first archive for exploring your Spotify data export. Drop in t
 
 Everything runs in your browser. The archive is unpacked and parsed on your device and never uploaded to a server. Uploads you choose to keep are saved in the browser's IndexedDB, so you can reopen them later.
 
+![Listening Record welcome screen with sample data](docs/images/welcome.png)
+
 ## Features
 
 **The record**
@@ -58,3 +60,7 @@ src/
 ```
 
 `DESIGN_SPEC.md` is the design system used for the interface.
+
+## License
+
+[MIT](LICENSE)
