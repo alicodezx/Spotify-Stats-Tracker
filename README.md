@@ -33,8 +33,6 @@ You can also export a **recap card**, a shareable image summarising your listeni
 2. Spotify emails you a download link, usually within a few days.
 3. Open the app and choose the `.zip` you downloaded.
 
-`DATA_INVENTORY.md` documents what the account data package contains.
-
 ## Tech stack
 
 React · TypeScript · Vite · Recharts · libarchive.js (ZIP/RAR in the browser) · IndexedDB · Lucide icons · Vercel Analytics
